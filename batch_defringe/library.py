@@ -18,6 +18,7 @@ Amplitude is never copied — only q / pair / fx, verified on the live stack.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -28,8 +29,20 @@ from .experiment_xml import (
     sanitize_computer_name,
 )
 
-_REPO = Path(__file__).resolve().parents[1]
-DEFAULT_CATALOG = _REPO / "fringe_library" / "catalog.json"
+def resolve_catalog_path() -> Path:
+    """Repo catalog, or the copy bundled beside a frozen app."""
+    packaged = Path(__file__).resolve().parents[1] / "fringe_library" / "catalog.json"
+    if packaged.is_file():
+        return packaged
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        bundled = Path(meipass) / "fringe_library" / "catalog.json"
+        if bundled.is_file():
+            return bundled
+    return packaged
+
+
+DEFAULT_CATALOG = resolve_catalog_path()
 
 
 def _parse_date(value: str | None) -> datetime | None:

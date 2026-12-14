@@ -1,0 +1,44 @@
+name: Release Windows exe
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build DefringeV4.exe
+        run: |
+          Copy-Item packaging\windows_exe.spec.txt packaging\defringe_v4.spec -Force
+          pyinstaller --noconfirm --clean packaging\defringe_v4.spec
+
+      - name: Upload exe to the GitHub release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist\DefringeV4.exe --clobber
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DefringeV4-windows
+          path: dist/DefringeV4.exe
+          if-no-files-found: error

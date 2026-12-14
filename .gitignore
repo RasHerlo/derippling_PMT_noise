@@ -230,3 +230,6 @@ vendor/
 
 # Dark-current figure output if someone points --root at the repo itself
 .darkcurrent_analysis/
+
+# In-place app run logs when a data root is the repo itself
+.defringe_v4_runs/

@@ -1,0 +1,62 @@
+# -*- mode: python ; coding: utf-8 -*-
+# Copied to packaging/defringe_v4.spec by the release workflow.
+# *.spec is gitignored, so the checked-in source of the build is this file.
+from pathlib import Path
+
+from PyInstaller.utils.hooks import collect_data_files
+
+root = Path(SPECPATH).resolve().parent
+gpt = root / "reference" / "gpt"
+gpt_names = [
+    "pmt_fringe_raw_adaptive.py",
+    "pmt_fringe_raw_adaptive_v21.py",
+    "pmt_fringe_raw_adaptive_v22.py",
+]
+
+datas = [(str(root / "fringe_library" / "catalog.json"), "fringe_library")]
+datas += [(str(gpt / name), "reference/gpt") for name in gpt_names]
+datas += collect_data_files("matplotlib")
+
+hidden = [
+    "pmt_fringe_raw_adaptive",
+    "pmt_fringe_raw_adaptive_v21",
+    "pmt_fringe_raw_adaptive_v22",
+    "matplotlib.backends.backend_agg",
+    "matplotlib.backends.backend_pdf",
+    "scipy.ndimage",
+    "tifffile",
+]
+
+a = Analysis(
+    [str(root / "defringe_app" / "__main__.py")],
+    pathex=[str(root), str(gpt)],
+    binaries=[],
+    datas=datas,
+    hiddenimports=hidden,
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[str(root / "packaging" / "rthook_mpl.py")],
+    excludes=["tkinter.test"],
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz,
+    a.scripts,
+    a.binaries,
+    a.datas,
+    [],
+    name="DefringeV4",
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+)
